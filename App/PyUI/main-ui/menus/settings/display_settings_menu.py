@@ -160,4 +160,42 @@ class DisplaySettingsMenu(settings_menu.SettingsMenu):
                         )
                 )          
         
+        device = Device.get_device()
+        if device.supports_night_display():
+            settings = device.get_system_config().config
+            enabled = device.get_night_display()
+
+            toggles = {Language.on_off_label(state): state for state in (False, True)}
+            strengths = {Language.label("nightDisplay" + name, name): level for level, name in
+                         enumerate(("Subtle", "Moderate", "Balanced", "Strong", "Intense"), 1)}
+            for key, label, choices, current in (
+                ("night_display", Language.label("nightDisplay", "Night Display"), toggles, enabled),
+                ("night_display_schedule", Language.label("nightDisplaySchedule", "Night Display Schedule"),
+                 toggles, settings.get("night_display_schedule", False)),
+                ("night_display_strength", Language.label("nightDisplayStrength", "Night Display Strength"),
+                 strengths, settings.get("night_display_strength", 3)),
+            ):
+                selected = next((name for name, value in choices.items() if value == current), next(iter(choices)))
+                option_list.append(self.build_defined_list_entry(
+                    label, list(choices), lambda selected=selected: selected,
+                    lambda name, key=key, choices=choices, selected=selected: device.set_night_display(
+                        key, choices[name]
+                    ) if name != selected else None
+                ))
+
+            steps = {ControllerInput.DPAD_LEFT: -30, ControllerInput.DPAD_RIGHT: 30,
+                     ControllerInput.L1: -60, ControllerInput.R1: 60}
+            for key, label, default in (
+                ("night_display_start", Language.label("nightDisplayStart", "Night Display Time (On)"), 1200),
+                ("night_display_end", Language.label("nightDisplayEnd", "Night Display Time (Off)"), 420),
+            ):
+                minutes = settings.get(key, default)
+                option_list.append(GridOrListEntry(
+                    primary_text=label,
+                    value_text=f"<    {minutes // 60:02d}:{minutes % 60:02d}    >",
+                    value=lambda button, key=key, minutes=minutes: device.set_night_display(
+                        key, (minutes + steps[button]) % 1440
+                    ) if button in steps else None
+                ))
+
         return option_list

@@ -16,6 +16,8 @@
 #   BATTERY_PERCENT_PATH              $BATTERY/capacity, unless the cfg sets BATTERY_PERCENT_CMD
 #   CHARGE_STATUS_PATH                $BATTERY/status, unless the cfg sets CHARGE_STATUS_CMD
 #   SUPPORTS_WIFI                     wifi_available_on_device, unless the cfg sets CHECK_WIFI_SUPPORT_CMD
+#   NIGHT_DISPLAY_CMD                nightDisplay.sh, if the device defines apply_night_display
+#   NIGHT_DISPLAY_STATUS_PATH or NIGHT_DISPLAY_STATUS_CMD  optional device readback (0 means off)
 #   BACKLIGHT_CMD                     set-backlight.sh, if the device defines apply_backlight
 #   APPLY_STICK_CALIBRATION           apply-stick-calibration.sh, if it defines apply_stick_calibration
 #   VOL_UP/DOWN_CMD                   spruce/scripts/step-volume.sh up/down (volume_up/volume_down)
@@ -122,6 +124,8 @@ spruce_env_default VOL_DOWN_CMD "/mnt/SDCARD/spruce/scripts/step-volume.sh down"
 # Hardware goes through PyUI's action scripts, for the hooks this device's functions define.
 command -v apply_backlight >/dev/null 2>&1 &&
     spruce_env_default BACKLIGHT_CMD "/mnt/SDCARD/App/PyUI/set-backlight.sh"
+command -v apply_night_display >/dev/null 2>&1 &&
+    spruce_env_default NIGHT_DISPLAY_CMD "/mnt/SDCARD/spruce/scripts/applySetting/nightDisplay.sh"
 for _setting in contrast saturation brightness hue; do
     command -v "apply_display_$_setting" >/dev/null 2>&1 &&
         spruce_env_default "$(echo "$_setting" | tr a-z A-Z)_CMD" "/mnt/SDCARD/App/PyUI/set-display.sh $_setting"

@@ -85,6 +85,10 @@ restore_backlight() {
     apply_backlight "$_level"
 }
 
+restore_night_display() {
+    /mnt/SDCARD/spruce/scripts/applySetting/nightDisplay.sh "$1"
+}
+
 # One firstboot flag for the whole XX family rather than one per model. These
 # devices differ only in screen and shell, so a card moved from an RG SP to a
 # CubeXX has nothing left to set up - re-running the lane would only replay the
@@ -140,6 +144,7 @@ device_exit_sleep() {
     rm -f "$WAKE_ALARM_ARMED_FLAG"
     # BaseOS's default while awake, for any suspend that skips sleep_helper.
     xx_lid_wake_supported && xx_set_lid_wake off
+    restore_night_display wake
     xx_rgb_restore
 }
 
@@ -489,6 +494,7 @@ anbernic_xx_common_init() {
     runtime_mounts_anbernic_34xxsp
 
     restore_backlight
+    restore_night_display boot
 
     stage_ra_autoconfig
 
@@ -717,6 +723,14 @@ volume_down() {
 
 get_volume_level() {
     jq -r '.vol' "$SYSTEM_JSON"
+}
+
+# BaseOS uses 0 for neutral and 40..200 for the five warmth presets.
+apply_night_display() {
+    local target=$(($1 * 40)) current
+    read -r current < "$NIGHT_DISPLAY_STATUS_PATH" || [ -n "$current" ] || return 1
+    [ "$current" = "$target" ] && return 0
+    echo "$target" > "$NIGHT_DISPLAY_STATUS_PATH"
 }
 
 # Apply the same ioctl and scale as the former PyUI H700 device class.

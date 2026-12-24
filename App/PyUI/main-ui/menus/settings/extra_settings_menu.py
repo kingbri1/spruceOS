@@ -149,6 +149,7 @@ class ExtraSettingsMenu(settings_menu.SettingsMenu):
             or device.supports_saturation_calibration()
             or device.supports_hue_calibration()
             or device.supports_rgb_calibration()
+            or device.supports_night_display()
         ):
             option_list.append(
                 GridOrListEntry(

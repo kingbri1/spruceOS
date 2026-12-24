@@ -801,6 +801,9 @@ class DeviceCommon(AbstractDevice):
         self.system_config.save_config()
         self._set_disp_green_to_config()
 
+    def supports_night_display(self):
+        return False
+
     def supports_rgb_calibration(self):
         return False
     

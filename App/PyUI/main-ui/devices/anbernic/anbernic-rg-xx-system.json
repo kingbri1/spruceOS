@@ -1,6 +1,11 @@
 {
         "vol": 0,
         "backlight": 10,
+        "night_display": false,
+        "night_display_schedule": false,
+        "night_display_strength": 3,
+        "night_display_start": 1200,
+        "night_display_end": 420,
         "brightness": 10,
         "contrast": 10,
         "saturation": 10,

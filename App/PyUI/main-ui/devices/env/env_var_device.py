@@ -331,6 +331,21 @@ class EnvVarDevice(DeviceCommon):
     def get_save_state_image(self, rom_info: RomInfo):
         return self.get_game_system_utils().get_save_state_image(rom_info)
 
+    def get_night_display(self):
+        try:
+            return int(self._read_status("NIGHT_DISPLAY_STATUS_PATH", "NIGHT_DISPLAY_STATUS_CMD")) != 0
+        except (OSError, ValueError, TypeError, subprocess.SubprocessError):
+            return self.system_config.config.get("night_display", False)
+
+    def set_night_display(self, key, value):
+        self.system_config.reload_config()
+        self.system_config.config[key] = value
+        self.system_config.save_config()
+        self._run_setting_cmd("NIGHT_DISPLAY_CMD", key)
+
+    def supports_night_display(self):
+        return bool(os.environ.get("NIGHT_DISPLAY_CMD"))
+
     def supports_brightness_calibration(self):
         return bool(os.environ.get("BRIGHTNESS_CMD"))
 
